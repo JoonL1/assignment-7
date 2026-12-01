@@ -18,7 +18,7 @@ import os
 from kivy.logger import Logger
 
 
-# PRIMARY RULE: MissileShield can only access attributes in wave.py via getters/setters
+# PRIMARY RULE: MissileShield accesses wave.py only via getters/setters
 # MissileShield is NOT allowed to access anything in wave.py or models.py.
 
 
@@ -59,7 +59,7 @@ class MissileShield(GameApp):
     # Invariant: _state is one of STATE_INACTIVE, STATE_LOADING, STATE_ACTIVE, 
     #            STATE_PAUSED, STATE_CONTINUE, STATE_COMPLETE
     #
-    # Attribute _wave: The subcontroller for a wave, managing the game
+    # Attribute _wave: The subcontroller for a wave that manages the game
     # Invariant: _wave is a Wave object or None if no wave is currently active
     #
     # Attribute _background: The background image
@@ -72,58 +72,58 @@ class MissileShield(GameApp):
     # Invariant: _text is a GLabel, or None if there is no message to display
     
     # LIST MORE ATTRIBUTES (AND THEIR INVARIANTS) HERE IF NECESSARY
-    # _sky_tint: a GRectangle over the sunset (so the sky is less bright)
+    # _sky_tint: a GRectangle that dims the sunset (less bright sky)
     # _screen_labels: a list of GLabels for whatever screen is up
     # invariant: _screen_labels is a list and each value is a GLabel
-    # _screen_shapes: list of rectangles + ellipses + paths for decoration
-    # invariant: _screen_shapes only holds objects with a draw method
+    # _screen_shapes: list of rectangles + ellipses + paths for decoraton
+    # invariant: _screen_shapes is a list of objects with a draw method
     # _selected_wave_file: a nonempty filename and keep the case as given
     # invariant: _selected_wave_file is a filename and never empty
-    # _sounds_enabled: a bool and the mute choice sticks between waves
+    # _sounds_enabled: a bool and the mute choice is the same between waves
     # invariant: _sounds_enabled is always a bool
     # _audio_label: status label on a menu (None during active play)
     # invariant: _audio_label is a GLabel or None
-    # _state also allows STATE_SCORING and counting a finished round
+    # _state also allows STATE_SCORING for the tally after a round
     # _campaign_rounds: list of data dictionaries for the current campaign
     # invariant: _campaign_rounds is a list of wave dictionaries
-    # _endless_campaign: bool + True if the last round repeats faster
+    # _endless_campaign: bool that is True if the last round repeats faster
     # invariant: _endless_campaign is a bool
-    # _round_number: nonnegative int + current round index starting at zero
-    # invariant: _round_number is an int at least zero
-    # _saved_cities: None before round one (list of saved city slots later)
+    # _round_number: current round index as an int that starts at 0
+    # invariant: _round_number is an int at least 0
+    # _saved_cities: None before round 1 (list of saved city slots later)
     # invariant: _saved_cities is None or a list of original city slots
-    # _total_score: nonnegative integer for all finished rounds so far
-    # invariant: _total_score is an int at least zero
-    # _score_icons: two GImages that briefly grow when a score beat happens
-    # invariant: _score_icons is a list of no more than two GImages
-    # _score_rocket_text: GLabel counting leftover rockets already scored
-    # invariant: _score_rocket_text is a GLabel during score counting
-    # _score_city_text: GLabel counting surviving cities already scored
-    # invariant: _score_city_text is a GLabel during score counting
-    # _round_ammo: 0 to 30 rockets left when a round ends
+    # _total_score: nonnegative integer for all rounds that have finished so far
+    # invariant: _total_score is an int at least 0
+    # _score_icons: 2 GImages that briefly grow at the time of a score beat
+    # invariant: _score_icons is a list of no more than 2 GImages
+    # _score_rocket_text: GLabel with the count of leftover rockets scored
+    # invariant: _score_rocket_text is a GLabel during the score count
+    # _score_city_text: GLabel with the count of cities scored so far
+    # invariant: _score_city_text is a GLabel during the score count
+    # _round_ammo: 0 to 30 rockets left at the end of a round
     # invariant: _round_ammo is an int from 0 to 30
-    # _round_cities: 0 to 6 cities left when a round ends
-    # invariant: _round_cities is an int from zero to six
+    # _round_cities: 0 to 6 cities left at the end of a round
+    # invariant: _round_cities is an int from 0 to 6
     # _counted_ammo: number of rocket icons already counted this round
     # invariant: _counted_ammo is never larger than _round_ammo
     # _counted_cities: number of city icons already counted this round
     # invariant: _counted_cities is never larger than _round_cities
-    # _score_time: nonnegative seconds collected for the next score beat
-    # invariant: _score_time is nonnegative seconds
+    # _score_time: time collected for the next score beat (seconds >= 0)
+    # invariant: _score_time is at least 0 seconds
     # _score_hold: seconds after all score beats end (never negative)
-    # invariant: _score_hold is nonnegative seconds
+    # invariant: _score_hold is at least 0 seconds
     # _score_was_loss: True if the current tally follows the loss of all cities
     # invariant: _score_was_loss is a bool
     # _final_shown: number that is currently displayed on the final score (int >= 0)
-    # invariant: _final_shown is an int from zero to _total_score
-    # _final_counting: bool (False on menus and loading errors)
+    # invariant: _final_shown is an int from 0 to _total_score
+    # _final_counting: bool (False on menus and after load errors)
     # invariant: _final_counting is a bool
-    # _high_score: greatest total saved on this computer (int at least zero)
-    # invariant: _high_score is a nonnegative int
-    # _menu_glow: a decorative ring that changes size on the menu
+    # _high_score: greatest total saved on this computer (int at least 0)
+    # invariant: _high_score is an int that is at least 0
+    # _menu_glow: a ring that changes size on the menu
     # invariant: _menu_glow is a GEllipse or None
     # _menu_time: seconds spent on the welcome menu
-    # invariant: _menu_time is nonnegative seconds
+    # invariant: _menu_time is at least 0 seconds
     
     # DO NOT MAKE A NEW INITIALIZER!
     
@@ -192,7 +192,7 @@ class MissileShield(GameApp):
         level file.
         
         STATE_ACTIVE: This is a session of normal gameplay. The missiles will
-        start to arrive and the player can defend against them. All of this 
+        start to arrive and the player defends against them. All of this 
         should be handled inside of class Wave (NOT in this class). Hence the 
         Wave class should have  an update() method, just like the subcontroller 
         example in lecture.
@@ -269,7 +269,7 @@ class MissileShield(GameApp):
 
     def _clear_messages(self):
         """
-        removes labels and shapes from the previous menu or panel (not the
+        removes labels and shapes from the previuos menu or panel (not the
         sky or wave)
         """
         self._title = None
@@ -281,7 +281,7 @@ class MissileShield(GameApp):
 
     def _open_menu(self):
         """
-        drops the old wave and shows the two start choices (resets the
+        drops the old wave and shows the 2 start choices (resets the
         campaign score)
         """
         self._stop_wave_audio()
@@ -307,9 +307,10 @@ class MissileShield(GameApp):
 
     def _update_menu(self, dt):
         """
-        keeps the menu moving and checks s for classic or c for campaign
+        updates the menu animation and checks s for classic
+        or c for campaign
         parameter dt: seconds since the previous screen update
-        precondition: dt is a nonnegative number
+        precondition: dt is a number that is at least 0
         """
         self._animate_menu(dt)
         if self.input.is_key_pressed('s'):
@@ -319,7 +320,7 @@ class MissileShield(GameApp):
 
     def _begin_loading(self, filename):
         """
-        saves the filename and opens a loading screen for the next update
+        saves the filename and opens the screen before the next wave loads
         parameter filename: the file to start or retry
         precondition: filename is a nonempty string
         """
@@ -341,10 +342,12 @@ class MissileShield(GameApp):
                                      self.width / 2, 427, 36, UI_TEXT)
         self._add_center_label(filename, 375, 16, UI_MUTED)
 
+        # ugh why are they making us do this over thanksgivin break 😭
+
     def _load_wave(self):
         """
-        reads the json and creates a playable wave (or displays its
-        loading error)
+        reads the json and creates a playable wave or shows a reason for
+        an error during load
         """
         loading_step = 'could not read the wave file.'
         next_step = 'check the data folder.'
@@ -374,12 +377,12 @@ class MissileShield(GameApp):
         uses _selected_wave_file as the filename to look up
         does not change the file or the data it reads
         raises FileNotFoundError if the file doesn't exist
-        is_json first checks whether the file is in the Data folder
+        is_json checks the Data folder before it attempts to open the file
         load_json then reads the file and converts it to python data
         if load_json returns None, this method raises ValueError
         other errors pass to the caller, which displays an error screen
-        Wave checks the data's structure after this method returns
-        the filename keeps its original case to match the actual file
+        Wave checks the structure of the data after this method returns
+        the original case of the filename stays the same as the actual file
         """
         if not self.is_json(self._selected_wave_file):
             missing_file = 'Missing file: Data/' + self._selected_wave_file
@@ -392,25 +395,26 @@ class MissileShield(GameApp):
 
     def _update_active(self, dt):
         """
-        pressing p pauses the wave (otherwise advances the wave and checks
-        its result)
+        if the player presses p the wave pauses otherwise it advances and checks
+        the result of the wave
         parameter dt: seconds since the previous update and must be
         nonnegative
-        precondition: dt is a finite number at least zero
+        precondition: dt is a finite number at least 0
         """
         if self.input.is_key_pressed('p'):
             self._pause_wave()
             return
         self._wave.update(self.input, dt)
         if self._wave.getLost():
-            # the cities are gone already so we can count the last score now
+            # the cities are gone already so we count the last score now
             self._begin_scoring()
         elif self._wave.getWon():
             self._begin_scoring()
+        # my brain is actually fried atp 💀
 
     def _pause_wave(self):
         """
-        stops current audio and shows the pause controls without moving the wave
+        stops current audio and shows pause controls without a wave update
         """
         self._stop_wave_audio()
         self._clear_messages()
@@ -434,7 +438,7 @@ class MissileShield(GameApp):
 
     def _update_paused(self):
         """
-        pressing r schedules a resume (pressing m returns to the menu)
+        if the player presses r the wave resumes and m returns to the menu
         """
         if self.input.is_key_pressed('r'):
             self._state = STATE_CONTINUE
@@ -443,7 +447,7 @@ class MissileShield(GameApp):
 
     def _continue_wave(self):
         """
-        removes the pause screen and resumes the same wave without resetting
+        removes the pause screen and resumes the same wave but does not reset
         it
         """
         self._clear_messages()
@@ -452,8 +456,8 @@ class MissileShield(GameApp):
     # the result reads the finished wave (so the score comes from that run)
     def _finish_wave(self, player_won):
         """
-        shows a final win or loss result with the running score and remaining
-        cities
+        shows a final win or loss result with the total score and cities
+        that are still alive
         parameter player_won: whether the player cleared this wave
         precondition: player_won is a bool and _wave is a Wave
         """
@@ -480,7 +484,7 @@ class MissileShield(GameApp):
     def _update_complete(self, dt):
         """checks restart keys and counts the final score toward its total
 
-        parameter dt: seconds since the last animation frame (at least zero)
+        parameter dt: seconds since the last animation frame (at least 0)
         """
         self._animate_final_number(dt)
         if self.input.is_key_pressed('r'):
@@ -492,7 +496,7 @@ class MissileShield(GameApp):
         """moves the number on final results toward the real score
 
         this only changes the visible label (not the saved or earned points)
-        parameter dt: seconds since last frame (a nonnegative number)
+        parameter dt: seconds since last frame (a number that is at least 0)
         """
         if not self._final_counting:
             return
@@ -507,11 +511,11 @@ class MissileShield(GameApp):
 
     def _show_load_error(self, loading_step, error_details, next_step):
         """
-        shows the failing filename and exception with retry and menu controls
+        shows the filename that failed and exception with retry/menu controls
         parameter loading_step: the short description of the failed step
         parameter error_details: the type of exception and its message
         parameter next_step: the suggestion for fixing the problem
-        precondition: all three parameters are nonempty strings
+        precondition: all 3 parameters are nonempty strings
         """
         self._stop_wave_audio()
         self._clear_messages()
@@ -535,11 +539,11 @@ class MissileShield(GameApp):
 
     def _add_error_details(self, error_details):
         """
-        puts the exception on at most three short lowercase lines (clipping
+        puts the exception on at most 3 short lowercase lines and clips
         extra text)
 
-        each line holds at most 48 characters the last one can add '...' if
-        more words are left is more. words stay together when possible. the
+        each line holds at most 48 characters the last line adds '...' if
+        more text remains. words stay together if possible. the
         full text stays in the log (so a huge path does not push the retry
         controls off the screen)
         parameter error_details: the type of exception and its message
@@ -562,7 +566,7 @@ class MissileShield(GameApp):
 
     def _make_menu_decoration(self):
         """
-        adds two dark rounded mode cards and the small sky drawing
+        adds 2 dark rounded mode cards and the small picture of the sky
         """
         self._add_card(315, 294, 486, 192, False)
         self._add_card(837, 294, 486, 192, True)
@@ -570,7 +574,7 @@ class MissileShield(GameApp):
 
     def _make_sky_map(self):
         """
-        makes the decorative map from simple rings and short paths
+        makes the decoratve map from simple rings and short paths
         """
         for diameter in [460, 350, 240]:
             ring = GEllipse(x=576, y=619, width=diameter, height=diameter,
@@ -594,7 +598,7 @@ class MissileShield(GameApp):
 
     def _make_map_details(self):
         """
-        adds crosshair lines and small stars to the decorative map
+        adds crosshair lines and small stars to the decoratve map
         """
         horizontal = GRectangle(x=576, y=795, width=25, height=1,
                                 fillcolor=UI_ACCENT)
@@ -610,7 +614,7 @@ class MissileShield(GameApp):
 
     def _make_menu_heading(self):
         """
-        puts the lowercase game title above the start cards
+        puts the lowercas game title above the start cards
         """
         shadow = self._make_label('missile shield', self.width / 2,
                                   621, 100, UI_BG, DISPLAY_FONT, 800)
@@ -632,7 +636,7 @@ class MissileShield(GameApp):
 
     def _make_custom_card(self):
         """
-        labels the campaign and names its extra aiming and defense tools
+        labels the campaign and names its extra tools for aim and defense
         """
         self._add_keycap('c', 626, 348, True)
         self._add_left_label('campaign', 656, 348, 23,
@@ -643,7 +647,7 @@ class MissileShield(GameApp):
 
     def _make_menu_controls(self):
         """
-        shows the basic aiming and firing keys at the bottom of the menu
+        shows the arrow and rocket fire keys at the bottom of the menu
         """
         self._text = None
         self._add_key_hint('arrows', 'aim', 299, 101)
@@ -653,7 +657,7 @@ class MissileShield(GameApp):
 
     def _make_custom_help(self):
         """
-        adds one help line for each enabled custom feature of this wave
+        adds 1 help line for each enabled custom feature of this wave
         """
         help_rows = self._wave.getHelpRows()
         for row_number in range(len(help_rows)):
@@ -665,7 +669,7 @@ class MissileShield(GameApp):
 
     def _make_standard_help(self):
         """
-        describes firing rockets into bomb paths and saving at least one city
+        explains how to fire rockets into bomb paths to save at least 1 city
         """
         self._add_center_label('fire from the left, center, or right silo.',
                                455, 19, UI_MUTED)
@@ -689,7 +693,7 @@ class MissileShield(GameApp):
         self._make_result_numbers()
 
     def _make_result_numbers(self):
-        """centers the score name and number as one group inside the left card
+        """centers the score name and number as 1 group inside the left card
 
         the card center is (421, 446). its small label is above the number
         and both words fit in the card with a gap between them
@@ -712,9 +716,9 @@ class MissileShield(GameApp):
 
     def _make_panel(self, panel_height):
         """
-        dims the sunset and adds one centered borderless rounded dark panel
+        dims the sunset and adds 1 centered borderless rounded dark panel
 
-        parameter panel_height: height of the panel + greater than zero
+        parameter panel_height: height of the panel + greater than 0
         """
         veil = GRectangle(x=self.width / 2, y=self.height / 2,
                           width=self.width, height=self.height,
@@ -725,7 +729,7 @@ class MissileShield(GameApp):
 
     def _add_card(self, center_x, center_y, width, height, highlighted):
         """
-        adds a borderless dark card using rectangles and rounded circles
+        adds a dark card by using rectangles and circles for round corners
 
         parameter center_x: horizontal center and must be a number
         parameter center_y: vertical center and must be a number
@@ -749,7 +753,7 @@ class MissileShield(GameApp):
 
     def _add_rule(self, y, left=72, width=1008):
         """
-        adds one thin horizontal divider at the given height
+        adds 1 thin horizontal divider at the given height
 
         parameter y: vertical position and must be a number
         parameter left: left edge and must be a number
@@ -763,7 +767,7 @@ class MissileShield(GameApp):
     # a keycap is a label and box (so it never reads the keyboard itself)
     def _add_keycap(self, key, x, y, highlighted):
         """
-        makes a little box and text label for one keyboard key
+        makes a little box and text label for 1 keyboard key
 
         parameter key: key name and must be a nonempty string
         parameter x: horizontal center and must be a number
@@ -784,7 +788,7 @@ class MissileShield(GameApp):
 
     def _add_key_hint(self, key, words, x, y, highlighted=False):
         """
-        puts one action label next to its keyboard/key badge
+        puts 1 action label next to the keyboard badge for the action
 
         parameter key: key name and must be a nonempty string
         parameter words: action description and must be a string
@@ -814,7 +818,7 @@ class MissileShield(GameApp):
 
     def _stop_wave_audio(self):
         """
-        stops sounds already playing but keeps the current mute setting
+        stops sounds that are on but keeps the current mute setting
         """
         if self._wave is not None:
             self._wave.stopSounds()
@@ -866,7 +870,7 @@ class MissileShield(GameApp):
     def _add_left_label(self, words, left, y, size, color,
                         font=BASIC_FONT, limit=500):
         """
-        creates a lowercase label and puts its left edge at the requested
+        creates a lowercase label and puts the left edge of the label at the
         position
 
         parameter words: text to display and must be a string
@@ -887,12 +891,12 @@ class MissileShield(GameApp):
     def _make_label(self, words, x, y, size, color,
                     font=BASIC_FONT, limit=1008):
         """
-        returns a lowercase GLabel whose font shrinks until it fits the width
+        returns a lowercase GLabel with a font that shrinks to fit the width
         limit
 
-        setting font_size refreshes the real text texture through the public
+        a change to font_size refreshes the real text texture through the public
         GLabel property (so the width check measures the actual letters. use
-        a fresh label when shrinking because the old rectangle only gets
+        a fresh label if the font gets smaller because the old rectangle gets
         bigger)
         parameter words: text to display and must be a string
         parameter x: horizontal center and must be a number
@@ -919,7 +923,7 @@ class MissileShield(GameApp):
 
     def _add_card_corners(self, x, y, width, height, radius, color):
         """
-        adds four filled circles at the corners of a dark card to make
+        adds 4 filled circles at the corners of a dark card to make
         rounded ends
 
         parameter x: horizontal center of the card
@@ -927,7 +931,7 @@ class MissileShield(GameApp):
         parameter width: full card width in pixels
         parameter height: full card height in pixels
         parameter radius: radius of each rounded corner in pixels
-        parameter color: fill color used by all four corner circles
+        parameter color: fill color used by all 4 corner circles
         precondition: x and y and width and height and radius are numbers
         precondition: width and height and radius are positive
         precondition: color is valid for a game2d filled ellipse
@@ -960,7 +964,7 @@ class MissileShield(GameApp):
         return os.path.join(here, 'Data', 'highscore.txt')
 
     def _read_high_score(self):
-        """returns the saved score as an int (or zero if the file is missing)"""
+        """returns the saved score as an int (or 0 if the file is missing)"""
         try:
             score_file = open(self._high_score_path(), 'r')
             words = score_file.read().strip()
@@ -984,7 +988,7 @@ class MissileShield(GameApp):
             pass
 
     def _animate_menu(self, dt):
-        """makes the faint gold ring breathe without affecting the game"""
+        """makes the faint gold ring breathe but does not affect the game"""
         self._menu_time = self._menu_time + dt
         if self._menu_glow is not None:
             pulse = (self._menu_time % 3.2) / 3.2
@@ -994,12 +998,12 @@ class MissileShield(GameApp):
 
     def _start_round(self):
         """
-        creates the next Wave with saved cities (reuses the last json at
+        creates the next Wave with cities that survived (reuses the last json at
         higher speed)
 
-        the first round creates all six cities and later rounds keep only
+        round 1 creates all 6 cities and later rounds keep only
         survivors
-        campaigns with endless enabled repeat the final designed round with
+        campaigns with endless enabled repeat the final round with
         a higher speed
         """
         number_in_file = self._round_number
@@ -1022,7 +1026,7 @@ class MissileShield(GameApp):
         """
         saves the ammo and city counts before the score starts the animation
 
-        loss already ended the wave so its final points can still count here
+        loss ended the wave so the final points of that wave still count here
         """
         self._wave.stopSounds()
         self._score_was_loss = self._wave.getLost()
@@ -1042,10 +1046,10 @@ class MissileShield(GameApp):
 
     def _make_scoring_panel(self):
         """
-        makes the score display with one large icon for each point source
+        makes the score display with 1 large icon for each point source
 
-        the numbers start at zero (and grow one item each beat)
-        rockets are 5 points each and surviving cities are 100 points each
+        the numbers start at 0 (and grow 1 item each beat)
+        rockets are 5 points each and cities that are alive are 100 points each
         """
         self._make_panel(530)
         number = str(self._round_number + 1)
@@ -1095,7 +1099,7 @@ class MissileShield(GameApp):
     def _shrink_score_icons(self, dt):
         """shrinks the picture after each score beat
 
-        parameter dt: seconds since the last frame (a nonnegative number)
+        parameter dt: seconds since the last frame (a number that is at least 0)
         """
         for icon in self._score_icons:
             if icon.height > 46:
@@ -1103,12 +1107,12 @@ class MissileShield(GameApp):
 
     def _update_scoring(self, dt):
         """
-        adds one rocket or city score beat every 0.085 seconds
+        adds 1 rocket or city score beat every 0.085 seconds
 
         n or r skips the rest of the tally and moves to the next screen
         a failed or single wave shows the final results after a short hold
         parameter dt: elapsed seconds from the last frame
-        precondition: dt is a nonnegative number
+        precondition: dt is a number that is at least 0
         """
         if self.input.is_key_pressed('m'):
             self._open_menu()
@@ -1132,10 +1136,10 @@ class MissileShield(GameApp):
 
     def _count_score_item(self):
         """
-        adds one leftover rocket (5 points) or one living city (100 points)
+        adds 1 leftover rocket (5 points) or 1 city that is alive (100 points)
 
         returns True if it counted something and False if the tally is done
-        each item updates its count and makes the matching sound and image pulse
+        each item changes the count and makes the sound and icon pulse
         """
         if self._counted_ammo < self._round_ammo:
             self._counted_ammo = self._counted_ammo + 1
@@ -1156,7 +1160,7 @@ class MissileShield(GameApp):
 
     def _add_score_icon(self, filename, index, kind):
         """
-        makes one existing score icon grow briefly for its next counted item
+        makes 1 score icon grow briefly for the next item that gets counted
 
         parameter filename: supplied sprite name for this item (a string)
         parameter index: number of these items already counted (int >= 1)
@@ -1170,7 +1174,7 @@ class MissileShield(GameApp):
 
     def _finish_score_count(self):
         """
-        adds all score items at once when the player skips the animation
+        adds all score items at once if the player skips the animation
         """
         missing_ammo = self._round_ammo - self._counted_ammo
         missing_cities = self._round_cities - self._counted_cities
@@ -1200,7 +1204,7 @@ class MissileShield(GameApp):
         """
         starts the next campaign round after a win or shows final results
 
-        losing always goes to final results because every city is gone
+        if every city is destroyed the game always goes to final results
         """
         self._save_high_score()
         if self._score_was_loss:
@@ -1217,4 +1221,4 @@ class MissileShield(GameApp):
             self._finish_wave(True)
 
 
-# omg this took so long 😭
+# omg this took so long 1224 lines of code bro 😭

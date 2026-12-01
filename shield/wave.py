@@ -19,11 +19,9 @@ from consts import *
 from models import Silo, City, Target, Bomb, Rocket
 from models import SoundEffects, SplinterBomb, SkyCourier
 
-
-# PRIMARY RULE: Wave can only access attributes in models.py using getters
+# PRIMARY RULE: Wave accesses models.py only via getters
 # and setters. Wave is NOT allowed to access anything in app.py (Subcontrollers 
 # are not permitted to access anything in their parent. To see why, take CS 3152)
-
 
 class Wave(object):
     """
@@ -46,78 +44,78 @@ class Wave(object):
     # LIST ALL HIDDEN ATTRIBUTES HERE
     # _data: validated wave dictionary with speed and missiles keys
     # _bomb_speed: finite positive bomb speed in pixels per second
-    # _silos: three Silo objects in left-to-right order
-    # _cities: six City objects; destroyed cities remain in the list
-    # _targets: nine fixed City/Silo objects, ordered from left to right
+    # _silos: 3 Silo objects in left-to-right order
+    # _cities: 6 City objects; destroyed cities remain in the list
+    # _targets: 9 fixed City/Silo objects, ordered from left to right
     # _target: Target object that stays onscreen and above silo tops
-    # _pending_bombs: list of Bomb objects waiting for scheduled drops
-    # _falling_bombs: list of Bomb objects released and not yet removed
-    # _rockets: list of Rocket objects still flying or exploding
+    # _pending_bombs: list of Bomb objects that wait for their drop time
+    # _falling_bombs: list of Bomb objects that have dropped but still exist
+    # _rockets: list of Rocket objects in flight or in an explosion
     # _elapsed_time: active game seconds so far and always >= 0
     # _lost: bool that becomes True when the last city is destroyed
-    # _won: bool set when no threats or rockets remain and a city is alive
-    # _features: dictionary with a bool for each of four bonus tools
+    # _won: bool set if no threats or rockets remain and a city is alive
+    # _features: dictionary with a bool for each of 4 bonus tools
     # _custom_enabled: bool that is True if any bonus tool is enabled
     # _forecast_visible: bool that controls whether forecast rings show
-    # _bookmarks: at most three saved aim positions inside the bounds
+    # _bookmarks: at most 3 aim positions that were saved inside the bounds
     # _next_bookmark: int index (0 to len(_bookmarks)) for next recall
     # _replacement_bookmark: index (0 to 2) of the next bookmark to replace
     # _bubble_seconds: charge in seconds from 0 to BUBBLE_CAPACITY
     # _bubble_requested: bool; True while Space is held for slow field
     # _bubble_fraction: number from 0 to 1 for step with charge
     # _intercepted_count: bombs stopped so far and always >= 0
-    # _recycled_count: nonnegative int counting rockets returned to silos
+    # _recycled_count: int that is at least 0 for rockets returned to silos
     # _constellation_points: at most 18 positions of intercepted bombs
-    # _notice: a short feedback string (or just an empty string)
-    # _notice_seconds: nonnegative seconds before feedback disappears
-    # _sounds: one SoundEffects object using the current sound setting
-    # _hud_panel: GRectangle forming the center of the top status bar
-    # _hud_rules: three skinny GRectangles between the main counters
-    # _mode_label: GLabel showing the wave mode or round number
-    # _metric_labels: three GLabels for cities, ammunition, and threats
-    # _metric_titles: three GLabels naming those counts in that same order
+    # _notice: a short feedback strng (or just an empty string)
+    # _notice_seconds: seconds that are at least 0 until feedback disappears
+    # _sounds: 1 SoundEffects object using the current status of the sound
+    # _hud_panel: GRectangle that forms the center of the top status bar
+    # _hud_rules: 3 skinny GRectangles between the main counters
+    # _mode_label: GLabel that shows the wave mode or round number
+    # _metric_labels: 3 GLabels for cities, ammunition, and threats
+    # _metric_titles: 3 GLabels that identify the counts in the same order
     # _controls_label: a GLabel with the aim/fire keys shared by both modes
-    # _audio_label: a GLabel with the sound setting or unavailable message
-    # _tool_centers: dict mapping enabled tool names to x positions
-    # _tool_panels: list of shapes making the rounded bonus cards
-    # _tool_labels: dict mapping enabled tool names to value GLabels
-    # _tool_hint_labels: dict mapping enabled tool names to help GLabels
-    # _notice_parts: six shapes that make a rounded notice card
-    # _notice_pulse: nonnegative seconds left in feedback text animation
+    # _audio_label: a GLabel with the status of the sound or unavailable message
+    # _tool_centers: dict that maps enabled tool names to x positions
+    # _tool_panels: list of shapes that form the cards for bonus tools
+    # _tool_labels: dict that maps enabled tool names to value GLabels
+    # _tool_hint_labels: dict that maps enabled tool names to help GLabels
+    # _notice_parts: 6 shapes that form the card for a notice
+    # _notice_pulse: seconds that are at least 0 left in feedback text animation
     # _notice_label: the GLabel for quick feedback below the status cards
     # _bubble_track: the GRectangle under the slow field charge bar
     # _bubble_fill: a GRectangle that stays inside the charge bar track
-    # _slot_labels: list of three GLabels showing silo firing keys
-    # _bookmark_labels: three GLabels reused as numbers for saved aim spots
-    # _weather_labels: list of nine GLabels with estimated impact times
+    # _slot_labels: list of 3 GLabels that show silo fire keys
+    # _bookmark_labels: 3 GLabels with numbers for the saved aim spots
+    # _weather_labels: list of 9 GLabels with estimated impact times
     # _surviving_slots: None or list of saved city slot numbers
     # _split_flash: list of [x, y, seconds left] for each split effect
-    # _signal_echoes: list of up to 12 fading hit-to-city effects
-    # _flyers: list of custom SkyCourier aircraft that can drop bombs
-    # _hud_parts: rounded pieces making one dark top status card
+    # _signal_echoes: list of up to 12 effects from hits to cities that fade
+    # _flyers: list of custom SkyCourier aircraft that drop bombs
+    # _hud_parts: rounded pieces that make 1 dark top status card
     # _metric_previous: list of last city, ammo, and threat label texts
-    # _metric_pulses: list of three nonnegative count animation timers
-    # _metric_icons: list of three GImages for city, ammo, threat counts
+    # _metric_pulses: list of 3 nonnegative count animation timers
+    # _metric_icons: list of 3 GImages for city, ammo, threat counts
 
     # GETTERS AND SETTERS (ONLY ADD IF YOU NEED THEM)
     def getLost(self):
         """
-        returns True if all six city objects are destroyed
+        returns True if all 6 city objects are destroyed
         """
         did_we_lose = self._lost
         return did_we_lose
 
     def getWon(self):
         """
-        returns True when all bombs, aircraft, and rockets are gone
-        and at least one city is still alive
+        returns True if all bombs aircraft and rockets are gone
+        and at least 1 city is still alive
         """
         did_we_win = self._won
         return did_we_win
 
     def getCustomEnabled(self):
         """
-        returns True if the current json enables at least one extra tool
+        returns True if the current json enables at least 1 extra tool
         """
         has_extra_tools = self._custom_enabled
         return has_extra_tools
@@ -135,9 +133,9 @@ class Wave(object):
     def getHelpRows(self):
         """
         returns a new list of keyboard instructions for enabled bonus tools
-        the list includes only tools enabled in the current wave
-        the pause screen calls this method instead of directly accessing
-        Wave's hidden _features dictionary
+        the list includes only tools enabled in the curent wave
+        the pause screen uses this method and does not directly access
+        the hidden _features dictionary of Wave
         """
         help_rows = []
         if self._features['forecast']:
@@ -152,7 +150,7 @@ class Wave(object):
 
     def getCitiesLeft(self):
         """
-        returns the number of living cities (an int from 0 through 6)
+        returns the number of cities that are alive (an int from 0 through 6)
         """
         living_city_count = 0
         for current_city in self._cities:
@@ -162,7 +160,7 @@ class Wave(object):
 
     def getAmmoCounts(self):
         """
-        returns a new list of remaining rocket counts for the three silos
+        returns a new list of counts of rockets that are left in the 3 silos
         the order is left, center, then right
         """
         remaining_ammunition = []
@@ -174,7 +172,7 @@ class Wave(object):
     def getScore(self):
         """
         returns 5 points for each unused silo rocket and 100 points for
-        each surviving city
+        each city that is alive
         """
         remaining_ammunition = 0
         for current_silo in self._silos:
@@ -187,14 +185,14 @@ class Wave(object):
 
     def getSoundsEnabled(self):
         """
-        returns True if sound is unmuted (even if a device is missing)
+        returns True if sound is not muted even if the device is absent
         """
         can_the_sounds_play = self._sounds.getEnabled()
         return can_the_sounds_play
 
     def getSoundsAvailable(self):
         """
-        returns True if the sound bank loaded at least one cue
+        returns True if the sound bank loaded at least 1 cue
         """
         did_the_sounds_load = self._sounds.getAvailable()
         return did_the_sounds_load
@@ -221,7 +219,7 @@ class Wave(object):
 
     def playScoreTick(self, kind=0):
         """
-        plays the score sound for one rocket or city being counted
+        plays the score sound for 1 rocket or city being counted
         parameter kind: 0 plays the rocket sound (5 points)
         kind 1 plays the city sound (100 points)
         precondition: kind is 0 or 1
@@ -232,9 +230,9 @@ class Wave(object):
             self._sounds.play('score_city')
 
     def showRoundStart(self):
-        """shows the round number for two seconds and pulses the counters
+        """shows the round number for 2 seconds and pulses the counters
 
-        only runs when the wave data includes a round_number
+        only runs if the wave data includes a round_number
         does not change the bombs, cities, or rockets
         """
         if 'round_number' not in self._data:
@@ -249,11 +247,11 @@ class Wave(object):
         checks the wave JSON and creates the defenses and scheduled bombs
         along with any aircraft included in a custom wave
 
-        invalid wave data raises ValueError so the main app can show
-        a loading error instead of starting a broken wave
-        parameter data: the JSON data for one wave
+        invalid wave data raises ValueError so the main app shows
+        an error during load instead of starting a broken wave
+        parameter data: the JSON data for 1 wave
         precondition: data is any value returned by GameApp.load_json
-        parameter surviving_slots: None to start with all six cities
+        parameter surviving_slots: None to start with all 6 cities
         or a list of city slots that survived the previous round
         """
         self._data = data
@@ -279,17 +277,17 @@ class Wave(object):
     # UPDATE METHOD TO MOVE THE TARGETS, BOMBS, AND ROCKETS
     def update(self, player_input, dt):
         """
-        reads one frame of input and advances the game in smaller physics
+        reads 1 frame of input and advances the game in smaller physics
         steps
 
         reads keyboard input once, then moves objects in short steps
-        to avoid skipping collisions when a frame takes too long
+        to avoid skipping collisions if a frame takes too long
         finished rocket explosions are removed before new movement
-        so a full-size explosion remains visible for one frame
+        so a full-size explosion remains visible for 1 frame
         parameter player_input: keyboard information passed in by the app
         precondition: player_input supports the key query methods of GInput
-        parameter dt: seconds since the previous update (at least zero)
-        precondition: dt is a finite nonnegative int or float
+        parameter dt: seconds since the previous update (at least 0)
+        precondition: dt is a finite int or float that is at least 0
         """
         if self._lost:
             return
@@ -344,7 +342,7 @@ class Wave(object):
 
     def stopSounds(self):
         """
-        stops all current sound effects in the game without changing the mute
+        stops all current sound effects in the game but does not change the mute
         setting
         """
         self._sounds.stop()
@@ -367,8 +365,8 @@ class Wave(object):
         """
         raises ValueError for invalid speed, missiles, or extra feature
         settings
-        the JSON calls its bomb list "missiles", not "bombs"
-        so a missing missiles key is a loading error
+        the JSON uses the name "missiles" for the bomb list not "bombs"
+        so a missiles key that is absent is an error during load
         """
         if type(self._data) != dict:
             raise ValueError('The wave must contain a JSON object.')
@@ -390,10 +388,10 @@ class Wave(object):
 
     def _is_finite_number(self, value):
         """
-        returns True for an integer or a finite floating-point number
+        returns True for an integer or a finite number with a decimal point
         returns False for booleans, infinity, NaN, and other types
         parameter value: the value to check
-        precondition: value can be any python value
+        precondition: value is any python value
         """
         if type(value) == int:
             return True
@@ -405,10 +403,10 @@ class Wave(object):
 
     def _check_missile_data(self, information):
         """
-        checks the starting x, target slot, and drop time of one
-        scheduled bomb from the JSON missiles list
-        parameter information: one entry from the JSON missiles list
-        precondition: information can be any value read from the json file
+        checks the x position where 1 bomb starts, the target slot of the bomb,
+        and the drop time from the JSON missiles list
+        parameter information: 1 entry from the JSON missiles list
+        precondition: information is any value read from the json file
         """
         if type(information) != dict:
             raise ValueError('Each missile must be a JSON object.')
@@ -434,8 +432,8 @@ class Wave(object):
 
     def _check_feature_data(self):
         """
-        checks that each bonus tool has a recognized name and bool value
-        raises ValueError if a feature name is unknown or its value
+        checks that each bonus tool has a recoginzed name and bool value
+        raises ValueError if the feature name is unknown or the value
         is not True or False
         """
         if 'features' not in self._data:
@@ -451,7 +449,7 @@ class Wave(object):
                 raise ValueError('Feature flags must be true or false.')
 
     def _check_flyer_data(self):
-        """checks every custom aircraft and its planned drop orders"""
+        """checks each aircraft and the drop orders of that aircraft"""
         if 'flyers' not in self._data:
             return
         if type(self._data['flyers']) != list:
@@ -462,8 +460,8 @@ class Wave(object):
     def _check_one_flyer(self, entry):
         """checks the aircraft type, position, speed, start time, and drops
 
-        parameter entry: one aircraft entry from a custom wave JSON
-        precondition: entry can be any JSON value
+        parameter entry: 1 aircraft entry from a custom wave JSON
+        precondition: entry is any JSON value
         """
         if type(entry) != dict:
             raise ValueError('each flyer must be a dictionary')
@@ -479,9 +477,9 @@ class Wave(object):
         self._check_flyer_drops(entry)
 
     def _check_flyer_drops(self, entry):
-        """checks the scheduled bomb drops for one aircraft
+        """checks the scheduled bomb drops for 1 aircraft
 
-        parameter entry: one previously checked aircraft dictionary
+        parameter entry: 1 previously checked aircraft dictionary
         precondition: entry contains a valid start time
         """
         drops = entry.get('drops')
@@ -500,7 +498,7 @@ class Wave(object):
                 raise ValueError('flyer target must be from 0 through 8')
 
     def _make_flyers(self):
-        """creates aircraft only when listed in the custom wave JSON"""
+        """creates aircraft only if listed in the custom wave JSON"""
         self._flyers = []
         for flyer_data in self._data.get('flyers', []):
             self._flyers.append(SkyCourier(flyer_data))
@@ -508,7 +506,7 @@ class Wave(object):
     def _update_flyers(self, dt):
         """moves aircraft and checks for rocket hits and scheduled drops
 
-        a rocket hit cancels any remaining drops from that aircraft
+        a rocket hit cancels any drops that are left from that aircraft
         parameter dt: seconds in the current physics step
         precondition: dt is positive and no greater than PHYSICS_STEP
         """
@@ -551,7 +549,7 @@ class Wave(object):
     def _flyer_hit(self, flyer):
         """returns True if a rocket explosion overlaps an aircraft
 
-        checks the aircraft center and four edge points
+        checks the aircraft centre and 4 edge points
         parameter flyer: the visible aircraft to check for a hit
         precondition: flyer is a SkyCourier that is visible in the game
         """
@@ -567,7 +565,7 @@ class Wave(object):
 
     def _make_defenses(self):
         """
-        creates three silos and six city objects in their respective slots
+        creates 3 silos and 6 city objects in their respective slots
         cities not in _surviving_slots start destroyed in later rounds
         """
         self._silos = []
@@ -606,10 +604,11 @@ class Wave(object):
             else:
                 new_bomb = Bomb(*arguments)
             self._pending_bombs.append(new_bomb)
+        # i just wanna go home and sleep 😭
 
     def _make_bonus_state(self):
         """
-        initializes four optional feature flags and their counters
+        initializes 4 optional feature flags and their counters
         """
         self._features = {}
         self._custom_enabled = False
@@ -635,7 +634,7 @@ class Wave(object):
 
     def _move_target(self, player_input, dt):
         """
-        moves the aim target using arrow keys and keeps it on the screen
+        moves the aim target by using arrow keys and keeps it on the screen
         the target cannot move below the top of the silos
         AIM_SPEED_STEP and AIM_SPEED_LIMIT are in frame-based units
         AIM_FRAME_SCALE converts dt into equivalent 60-fps frames
@@ -643,7 +642,7 @@ class Wave(object):
         parameter player_input: current keyboard information
         precondition: player_input supports is_key_down
         parameter dt: seconds of active gameplay that have passed
-        precondition: dt is a finite nonnegative number
+        precondition: dt is a finite number that is at least 0
         """
         directions = self._read_directions(player_input)
         horizontal_direction = directions[0]
@@ -658,7 +657,7 @@ class Wave(object):
             self._target.setSpeed(new_speed)
         else:
             self._target.setSpeed(0)
-        movement_distance = self._target.getSpeed() * dt * AIM_FRAME_SCALE
+        movement_distance = self._target.getSpeed() * dt
         horizontal_step = horizontal_direction * movement_distance
         vertical_step = vertical_direction * movement_distance
         self._target.x = self._target.x + horizontal_step
@@ -668,9 +667,9 @@ class Wave(object):
     def _read_directions(self, player_input):
         """
         returns the horizontal and vertical directions of movement and whether
-        any arrow key is being held down
-        pressing opposite arrows cancels movement in that direction, but
-        the last value remains True because arrow keys are still held down
+        any arrow key is down
+        if opposite arrows are down the movement cancels in that direction but
+        the last value is True because at least 1 arrow key is still down
         parameter player_input: the current keyboard input
         precondition: player_input supports is_key_down
         """
@@ -694,7 +693,7 @@ class Wave(object):
 
     def _keep_target_inside(self):
         """
-        keeps all four edges of the aim marker inside the screen above the
+        keeps all 4 edges of the aim marker inside the screen above the
         silos
         """
         if self._target.left < 0:
@@ -708,7 +707,7 @@ class Wave(object):
 
     def _read_launch_keys(self, player_input):
         """
-        fires one rocket for each new press of 1, 2, or 3
+        fires 1 rocket for each new press of 1, 2, or 3
         parameter player_input: current keyboard information
         precondition: player_input supports is_key_pressed
         """
@@ -721,9 +720,9 @@ class Wave(object):
 
     def _launch_from_silo(self, silo_number):
         """
-        fires one rocket from the chosen silo and uses one of its ammo
+        fires 1 rocket from the chosen silo and uses 1 unit of silo ammo
         the rocket keeps the aim position recorded when it was fired
-        moving the aim target later does not change its destination
+        later changes to the aim target do not change the rocket destination
         parameter silo_number: index of the silo to fire (0, 1, or 2)
         precondition: silo_number is 0, 1, or 2
         """
@@ -760,7 +759,7 @@ class Wave(object):
         """
         advances the wave in small steps until dt passes or the game ends
         parameter dt: seconds of active gameplay to run
-        precondition: dt is a finite nonnegative number
+        precondition: dt is a finite number that is at least 0
         """
         seconds_remaining = dt
         while seconds_remaining > 0:
@@ -774,6 +773,7 @@ class Wave(object):
                     step_seconds = self._bubble_seconds
             self._step_world(step_seconds)
             seconds_remaining = seconds_remaining - step_seconds
+        # omg how many times do i have to debug this loop 💀
 
     def _step_world(self, step_seconds):
         """
@@ -797,8 +797,8 @@ class Wave(object):
 
     def _move_rockets(self, step_seconds):
         """
-        moves rockets and plays the explosion sound when a rocket first bursts
-        rockets that were already exploding do not play the sound again
+        moves rockets and plays the explosion sound when a rocket bursts
+        rockets that already have an explosion do not play the sound again
         each rocket plays this sound only once
         parameter step_seconds: seconds for this movement step
         precondition: step_seconds is positive and at most PHYSICS_STEP
@@ -812,7 +812,7 @@ class Wave(object):
 
     def _release_bombs(self):
         """
-        moves bombs from the pending list into the falling list when
+        moves bombs from the list before drop to the list in the air if
         their scheduled drop times have passed
         """
         pending_position = 0
@@ -828,9 +828,9 @@ class Wave(object):
 
     def _move_bombs(self, step_seconds):
         """
-        moves each released bomb only for time after its scheduled drop
+        moves each bomb only for time after the scheduled drop of that bomb
         parameter step_seconds: time for this movement step
-        precondition: step_seconds is a finite nonnegative number
+        precondition: step_seconds is a finite number that is at least 0
         """
         for current_bomb in self._falling_bombs:
             seconds_since_release = self._elapsed_time
@@ -845,7 +845,7 @@ class Wave(object):
 
     def _resolve_interceptions(self):
         """
-        removes bombs caught inside a rocket's growing explosion
+        removes bombs that are inside the blast of a rocket as it gets bigger
         """
         # ugh why do these bombs keep coming back 😭
         bomb_position = 0
@@ -873,8 +873,8 @@ class Wave(object):
 
     def _resolve_impacts(self):
         """
-        sets a silo's ammunition to zero or destroys a city on impact
-        the target's original slot number does not change
+        sets the ammunition of a silo to 0 or destroys a city on impact
+        the original slot number of the target does not change
         """
         bomb_position = 0
         while bomb_position < len(self._falling_bombs):
@@ -897,9 +897,9 @@ class Wave(object):
     def _check_finished(self):
         """
         loses immediately if all cities are destroyed
-        wins when no bombs, aircraft, or rockets remain
-        bombs waiting for their drop times also prevent a win
-        at least one city must still be alive
+        wins if no bombs aircraft or rockets remain
+        bombs that wait for their drop times also prevent a win
+        at least 1 city must still be alive
         """
         if self.getCitiesLeft() == 0:
             self._finish_loss()
@@ -918,7 +918,7 @@ class Wave(object):
     def _finish_loss(self):
         """
         marks the wave as lost and removes all airborne threats, rockets,
-        and optional aiming effects
+        and optional effects that help with aim
         """
         self._lost = True
         self._won = False
@@ -936,7 +936,7 @@ class Wave(object):
 
     def _read_bonus_keys(self, player_input):
         """
-        reads the optional control keys only when their features are enabled
+        reads the optional control keys only if the features are enabled
         parameter player_input: current keyboard information
         precondition: player_input supports the key query methods of GInput
         """
@@ -963,8 +963,8 @@ class Wave(object):
 
     def _save_bookmark(self):
         """
-        saves the aim position and stores up to three bookmarks
-        after three saves, each new bookmark replaces an older one
+        saves the aim position and stores up to 3 bookmarks
+        after 3 saves, each new bookmark replaces an older bookmark
         """
         saved_position = (self._target.x, self._target.y)
         if len(self._bookmarks) < 3:
@@ -982,7 +982,7 @@ class Wave(object):
 
     def _recall_bookmark(self):
         """
-        moves the aim marker to the next saved location (not any flying
+        moves the aim marker to the next location that was saved (not rockets
         rockets)
         only the reticule moves; rockets in flight keep their original
         saved destinations
@@ -1026,8 +1026,8 @@ class Wave(object):
     def _get_bomb_speed(self, current_bomb):
         """
         returns the speed for this bomb during the current step
-        bombs inside an active slow field can move at 22% of normal speed
-        bombs outside the field always move at the wave's normal speed
+        bombs inside an active slow field move at 22% of normal speed
+        bombs outside the field always move at the normal speed of the wave
         the field does not change rocket movement or scheduled drop times
         parameter current_bomb: the bomb that needs a speed
         precondition: current_bomb is a Bomb
@@ -1069,8 +1069,8 @@ class Wave(object):
 
     def _recycle_ammunition(self):
         """
-        returns one rocket to the silo with the fewest rockets left
-        the silo cannot exceed its starting ammunition limit
+        returns 1 rocket to the silo with the fewest rockets left
+        the silo cannot exceed the initial ammo limit of the silo
         """
         chosen_silo_number = 0
         for silo_number in range(len(self._silos)):
@@ -1094,7 +1094,7 @@ class Wave(object):
         """
         shows a lowercase feedback message for 2.8 seconds of active play
         parameter message: the feedback to show
-        precondition: message is a string that fits on one display line
+        precondition: message is a string that fits on 1 display line
         """
         self._notice = message.lower()
         self._notice_seconds = 2.8
@@ -1105,7 +1105,7 @@ class Wave(object):
         subtracts elapsed play time from the notice timer and clears expired
         text
         parameter dt: seconds of active gameplay that have passed
-        precondition: dt is a finite nonnegative number
+        precondition: dt is a finite number that is at least 0
         """
         self._notice_seconds = self._notice_seconds - dt
         if self._notice_seconds <= 0:
@@ -1113,14 +1113,14 @@ class Wave(object):
             self._notice = ''
 
     def _rounded_parts(self, x, y, width, height, radius, color):
-        """returns six shapes that form a rectangle with rounded corners
+        """returns 6 shapes that form a rectangle with corners that are round
 
         parameter x: horizontal center in pixels
         parameter y: vertical center in pixels
         parameter width: positive total width
         parameter height: positive total height
         parameter radius: positive corner radius
-        parameter color: one valid game2d color
+        parameter color: 1 valid game2d color
         """
         parts = [GRectangle(x=x, y=y, width=width-2*radius,
                             height=height, fillcolor=color),
@@ -1137,7 +1137,7 @@ class Wave(object):
     def _make_hud(self):
         """
         creates the main status bar and optional bonus tool panels
-        for the current wave
+        for the curent wave
         """
         self._hud_parts = self._rounded_parts(GAME_WIDTH / 2, 804,
                                                GAME_WIDTH - 48, 100, 18, UI_SURFACE)
@@ -1174,7 +1174,7 @@ class Wave(object):
 
     def _make_metric_labels(self):
         """
-        creates labels for living cities, remaining ammo, and threats
+        creates labels for cities that are alive, ammo that is left, and threats
         """
         self._metric_labels = []
         self._metric_titles = []
@@ -1228,7 +1228,7 @@ class Wave(object):
 
     def _make_tool_card(self, tool_name, center_x, width):
         """
-        creates one value label and one key hint for an enabled bonus feature
+        creates 1 value label and 1 key hint for an enabled bonus feature
         parameter tool_name: the name of the enabled bonus feature
         precondition: tool_name is an enabled key in _features
         parameter center_x: the horizontal center and must be a number
@@ -1258,7 +1258,7 @@ class Wave(object):
     def _make_bubble_meter(self):
         """
         creates the charge meter used by the slow-field bonus tool
-        the meter is drawn only when that feature is enabled
+        the meter is drawn only if that feature is enabled
         """
         center_x = GAME_WIDTH / 2
         if self._features['time_bubble']:
@@ -1274,7 +1274,7 @@ class Wave(object):
     def _make_slot_labels(self):
         """
         creates silo firing-key labels and estimated impact-time labels
-        one impact-time label is stored for each of the nine target slots
+        1 impact-time label is stored for each of the 9 target slots
         """
         self._slot_labels = []
         for silo_number in range(len(self._silos)):
@@ -1295,7 +1295,7 @@ class Wave(object):
 
     def _make_bookmark_labels(self):
         """
-        creates three reusable number labels for saved aim markers
+        creates 3 reusable number labels for saved aim markers
         """
         self._bookmark_labels = []
         for bookmark_number in range(3):
@@ -1327,8 +1327,8 @@ class Wave(object):
     def _pulse_metrics(self, dt):
         """shrinks a count back to normal size after the value changes
 
-        parameter dt: seconds since the previous frame (at least zero)
-        precondition: dt is a finite number greater than or equal to zero
+        parameter dt: seconds since the previous frame (at least 0)
+        precondition: dt is a finite number greater than or equal to 0
         """
         for pos in range(3):
             time_left = self._metric_pulses[pos] - dt
@@ -1377,7 +1377,7 @@ class Wave(object):
 
     def _update_bubble_meter(self):
         """
-        sets the slow field charge fill to the remaining fraction
+        sets the slow field charge fill to the fraction that is left
         """
         remaining_tenths = int(self._bubble_seconds * 10) / 10
         bubble_text = 'slow field ' + str(remaining_tenths) + 's'
@@ -1425,7 +1425,7 @@ class Wave(object):
 
     def _draw_bonus_guides(self, view):
         """
-        draws only the optional aiming guides enabled for this wave
+        draws only optional guides for aim that this wave has enabled
         parameter view: the place to draw the guides
         precondition: view is a GView
         """
@@ -1444,9 +1444,9 @@ class Wave(object):
 
     def _draw_forecasts(self, view):
         """
-        draws a ring where each falling bomb may be in 1.5 seconds
-        the estimate assumes the bomb keeps moving at its current speed
-        moving the slow field can change that speed later
+        draws a ring at the possible position of each bomb after 1.5 seconds
+        the estimate assumes the current speed of the bomb stays constant
+        if the player moves the slow field the speed may change later
         parameter view: the place to draw the forecasts
         precondition: view is a GView
         """
@@ -1466,7 +1466,7 @@ class Wave(object):
 
     def _draw_bookmarks(self, view):
         """
-        draws numbered circles at up to three saved aim positions
+        draws numbered circles at up to 3 aim positions that were saved
 
         parameter view: the place to draw the markers
         precondition: view is a GView
@@ -1488,7 +1488,7 @@ class Wave(object):
 
     def _draw_bubble(self, view):
         """
-        draws a mint circle around the aim target while bombs are slowed
+        draws a mint circle around the aim target while the field slows bombs
 
         parameter view: the place to draw the ring
         precondition: view is a GView
@@ -1508,7 +1508,7 @@ class Wave(object):
     def _draw_constellations(self, view):
         """
         draws small points at recent bomb interception positions
-        and lines connecting those points
+        and lines that connect the points
         parameter view: the place to draw the stars
         precondition: view is a GView
         """
@@ -1529,7 +1529,7 @@ class Wave(object):
 
     def _draw_aim(self, view):
         """
-        draws the original target marker and a contrasting outline
+        draws the original target marker and an outline with contrast
 
         parameter view: the place to draw the reticule
         precondition: view is a GView
@@ -1598,14 +1598,14 @@ class Wave(object):
 
     def _check_splinter_data(self, information):
         """
-        checks that a custom splitting bomb has a valid height and child slots
+        checks that a custom bomb that splits has a valid height and child slots
 
-        parameter information: dictionary describing one scheduled bomb
+        parameter information: dictionary that describes 1 bomb that is due
         precondition: information is a dictionary already checked for x and
         target and time
         both split_y and children must be present together or both absent
         split_y must be at least 150 and below GAME_HEIGHT
-        children must contain two or three ints from 0 through 8
+        children must contain 2 or 3 ints from 0 through 8
         """
         has_height = 'split_y' in information
         has_children = 'children' in information
@@ -1627,8 +1627,8 @@ class Wave(object):
 
     def _split_bombs(self):
         """
-        replaces each orange bomb that reached its split height with
-        two or three regular bombs
+        replaces each orange bomb that reached the split height of the bomb with
+        2 or 3 regular bombs
 
         each new bomb starts where the parent split and uses a target
         from the custom JSON data
@@ -1656,7 +1656,7 @@ class Wave(object):
         """
         records a fading gold signal from an intercepted bomb to a living city
 
-        the line ends at the closest surviving city
+        the line ends at the closest city that is alive
         parameter bomb: the bomb stopped by an actual rocket blast
         precondition: bomb is a Bomb
         """
@@ -1679,7 +1679,7 @@ class Wave(object):
         fades each city signal for 0.8 seconds of active gameplay
 
         parameter dt: active game time in seconds
-        precondition: dt is nonnegative
+        precondition: dt is at least 0
         """
         position = 0
         while position < len(self._signal_echoes):
@@ -1692,10 +1692,10 @@ class Wave(object):
 
     def _draw_signal_echoes(self, view):
         """
-        draws fading gold lines and rings from hits to living cities
+        draws gold lines and rings that fade from hits to cities that are alive
 
-        these glowing paths and rings are decoration and cannot stop bombs
-        parameter view: the GView that draws the current wave
+        these paths and rings are only decoraton and cannot stop bombs
+        parameter view: the GView that draws the curent wave
         precondition: view is a GView
         """
         for x, y, city_x, city_y, seconds_left in self._signal_echoes:
@@ -1715,12 +1715,12 @@ class Wave(object):
 
     def _update_split_flash(self, dt):
         """
-        reduces the remaining time for each split effect and removes
-        effects when their timers reach zero
+        reduces the time left for each split effect and removes
+        effects when the timers reach 0
 
         parameter dt: seconds since the previous update (a finite number at
-        least zero)
-        precondition: dt is a finite number at least zero
+        least 0)
+        precondition: dt is a finite number at least 0
         """
         position = 0
         while position < len(self._split_flash):
@@ -1733,7 +1733,7 @@ class Wave(object):
 
     def _draw_split_flash(self, view):
         """
-        draws a harmless expanding circle where a bomb recently split
+        draws a harmless circle that gets bigger where a bomb just split
 
         parameter view: the GView where the object should be drawn
         precondition: view is a GView

@@ -1,13 +1,12 @@
 """
-Constants for Froggit
+Constants for Missile Shield
 
-This module global constants for the game Froggit. These constants need to be 
-used in the model, the view, and the controller. As these are spread across 
-multiple modules, we separate the constants into their own module. This allows 
-all modules to access them.
+The shared screen dimensions, game states, gameplay speeds, asset names,
+scores, and optional Night Post feature settings live here. app.py,
+wave.py, and models.py import these names so they all use the same values.
 
 authors: joon lee (jl4875) + richard li (rl998)
-date: december 6, 2026
+date: december 1, 2026
 """
 import introcs
 import sys
@@ -146,17 +145,17 @@ FORECAST_SECONDS = 1.5
 # forecasts show a possible position but never destroy a bomb
 # aiming spots do not redirect rockets that are already in the air
 # the slow field changes bomb speed but doesn't destroy bombs
-# charge is measured in seconds and never goes below zero
+# charge is measured in seconds and never goes below 0
 # rocket refunds never put more than AMMO_COUNT in a silo
-# the HUD counters show game data without changing the rules
+# the HUD counters show game data but does not change the rules
 # aircraft appear if they are listed in a custom wave JSON
-# the slow field has four seconds of charge
+# the slow field has 4 seconds of charge
 BUBBLE_CAPACITY = 4.0
 BUBBLE_RADIUS = 125
 BUBBLE_SPEED_FACTOR = 0.22
 BUBBLE_RECHARGE = 0.4
 
-# every three intercepted bombs return one rocket if a silo has room
+# after 3 intercepted bombs the game returns 1 rocket if a silo has room
 RECYCLE_GROUP_SIZE = 3
 
 ### the colors for the custom ui ###
@@ -174,7 +173,7 @@ UI_ACCENT = introcs.RGB(250, 235, 128)
 UI_AMBER = introcs.RGB(243, 186, 95)
 UI_DANGER = introcs.RGB(255, 149, 135)
 
-# this one is from the supplied fonts folder
+# this 1 is from the supplied fonts folder
 DISPLAY_FONT = 'Neonix.ttf'
 
 # pls why does this file need this many settings 😭

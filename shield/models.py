@@ -29,7 +29,7 @@ class Silo(GImage):
     
     Silos contain the ammunition for the missile shield. Every time you fire
     a defensive strike, it must consume ammo from one of your silos. One a
-    silo runs out of ammo it can no longer be used this wave. Hence ammunition
+    silo runs out of ammo it is no longer usable this wave. Hence ammunition
     is the primary attribute this class must add to GImage.
     
     If a missile collides with a silo, it does not destroy it. However, it does
@@ -41,20 +41,20 @@ class Silo(GImage):
     that you create.
     """
     # LIST ALL HIDDEN ATTRIBUTES HERE
-    # _ammunition: number of rockets remaining in this silo (int >= 0)
-    # invariant: _ammunition is an int greater than or equal to zero
-    # _ammunition_label: GLabel showing the current rocket count
+    # _ammunition: number of rockets that are left in this silo (int >= 0)
+    # invariant: _ammunition is an int greater than or equal to 0
+    # _ammunition_label: GLabel that shows the curent rocket count
     # invariant: _ammunition_label is a GLabel with text str(_ammunition)
     # _ammunition_badge: dark GRectangle behind the rocket count
-    # _ammunition_track: GRectangle showing the full ammo bar
-    # _ammunition_fill: GRectangle showing how much ammo remains
+    # _ammunition_track: GRectangle that shows the full ammo bar
+    # _ammunition_fill: GRectangle that shows how much ammo is left
 
     # GETTERS AND SETTERS (ONLY ADD IF YOU NEED THEM)
     
     def getAmmo(self):
         """
-        returns the number of rockets remaining in this silo (an int at least
-        zero)
+        returns the number of rockets that are left in this silo (int at least
+        0)
         """
         remaining_ammunition = self._ammunition
         return remaining_ammunition
@@ -64,7 +64,7 @@ class Silo(GImage):
         sets the number of rockets left and updates the number on the silo
 
         parameter amount: how many rockets this silo should have now
-        precondition: amount is an int greater than or equal to zero
+        precondition: amount is an int greater than or equal to 0
         """
         assert type(amount) == int
         assert amount >= 0
@@ -75,7 +75,7 @@ class Silo(GImage):
     # INITIALIZER TO SET THE ATTRIBUTES
     def __init__(self, x):
         """
-        creates a full silo centered at x with its bottom at screen height zero
+        creates a full silo centered at x with its bottom at screen height 0
 
         parameter x: where the center of the silo goes horizontally
         precondition: x is a number (int or float)
@@ -89,8 +89,8 @@ class Silo(GImage):
     # ADDITIONAL METHODS AS NEEDED
     def draw(self, view):
         """
-        draws the silo image, its rocket count, and the remaining-ammo
-        bar
+        draws the silo image and rocket count plus the bar for ammo that is
+        left
 
         parameter view: where to draw this silo
         precondition: view is a GView
@@ -123,7 +123,7 @@ class Silo(GImage):
     def _draw_ammo_display(self, view):
         """
         moves the ammo display to follow this silo and draws the
-        remaining-ammo bar
+        bar for ammo that is left
 
         parameter view: where to draw this ammo display
         precondition: view is a GView
@@ -147,11 +147,11 @@ class Silo(GImage):
 
 class City(GImage):
     """
-    A class representing a city that can be blown up.
+    A class representing a city that gets blown up.
     
     For the most part, citiess are just drawn to the screen. There is no need 
     for a lot of custom methods in this class. Indeed, the primary reason the 
-    class exists is so we can keep the image source and size all in one place.
+    class exists is so we keep the image source and size all in one place.
     With that said, you are unlikely to need any methods here other than the 
     initializer.
     
@@ -231,7 +231,7 @@ class Target(GImage):
 
     def setSpeed(self, speed):
         """
-        sets the aim speed between zero and AIM_SPEED_LIMIT, inclusive
+        sets the aim speed between 0 and AIM_SPEED_LIMIT, inclusive
 
         parameter speed: movement speed in pixels per nominal frame
         precondition: speed is a number from 0 through AIM_SPEED_LIMIT
@@ -244,7 +244,7 @@ class Target(GImage):
     # INITIALIZER TO SET THE ATTRIBUTES
     def __init__(self, x, y):
         """
-        creates the aiming marker at (x, y) with movement speed zero
+        creates the marker for aim at (x, y) with movement speed 0
 
         parameter x: where the center of the reticule goes horizontally
         precondition: x is a number (int or float)
@@ -276,13 +276,13 @@ class Bomb(GEllipse):
     # _destination_y: fixed vertical coordinate of the bomb target
     # invariant: _destination_y is a number and does not change
     # _drop_time: seconds after the wave starts when this bomb appears
-    # invariant: _drop_time is a nonnegative number and does not change
+    # invariant: _drop_time is a number that is at least 0 and does not change
     # _target_slot: original target slot number (0 through 8)
     # invariant: _target_slot is an int from 0 through 8 and does not change
     # _arrived: True after the bomb reaches its destination
     # invariant: _arrived is a bool; True means the bomb reached its target
-    # _tail: a line from the bomb start to its current position
-    # invariant: _tail is a GPath with four coordinates and BOMB_TAIL color
+    # _tail: a line from the bomb start to the current position of the bomb
+    # invariant: _tail is a GPath with 4 coordinates and BOMB_TAIL color
 
     # GETTERS AND SETTERS (ONLY ADD IF YOU NEED THEM)
     
@@ -309,12 +309,12 @@ class Bomb(GEllipse):
 
     def getRemainingTime(self, speed):
         """
-        estimates seconds left until the bomb reaches its target at this speed
+        estimates seconds until the bomb reaches the destination at this speed
 
-        this assumes the bomb keeps moving at the same speed. if the speed
+        this assumes the speed of the bomb stays the same. if the speed
         changes later, the actual arrival time will be different
         parameter speed: assumed speed of the bomb in pixels per second
-        precondition: speed is a number greater than zero
+        precondition: speed is a number greater than 0
         """
         remaining_distance = self._distance_to_destination()
         remaining_seconds = remaining_distance / speed
@@ -322,16 +322,16 @@ class Bomb(GEllipse):
 
     def getFuturePosition(self, seconds, speed):
         """
-        returns the predicted (x, y) position after moving for the given
+        returns the predicted (x, y) position after the bomb moves for the
         number of seconds at the supplied speed
 
-        the position stops at the target instead of moving beyond it.
+        the position stops at the target and does not pass the target.
         the prediction assumes a constant speed, so it may change if the
         slow field changes the speed of the bomb
         parameter seconds: how many seconds into the future to predict
-        precondition: seconds is a nonnegative number
+        precondition: seconds is a number that is at least 0
         parameter speed: assumed speed of the bomb in pixels per second
-        precondition: speed is a nonnegative number
+        precondition: speed is a number that is at least 0
         """
         horizontal_difference = self._destination_x - self.x
         vertical_difference = self._destination_y - self.y
@@ -355,7 +355,7 @@ class Bomb(GEllipse):
     def __init__(self, start_x, start_y, target_x, target_y,
                  drop_time, target_slot):
         """
-        creates a bomb at a starting point headed toward one fixed target
+        creates a bomb at the initial position with 1 fixed destination
 
         parameter start_x: where the bomb starts horizontally
         precondition: start_x is a number (int or float)
@@ -366,7 +366,7 @@ class Bomb(GEllipse):
         parameter target_y: the vertical destination that stays fixed
         precondition: target_y is a number (int or float)
         parameter drop_time: seconds after the wave starts before the drop
-        precondition: drop_time is a nonnegative number
+        precondition: drop_time is a number that is at least 0
         parameter target_slot: original slot number of the target
         precondition: target_slot is an int from 0 through 8
         """
@@ -387,15 +387,15 @@ class Bomb(GEllipse):
 
     def update(self, dt, speed):
         """
-        moves the bomb toward its target at the given speed without
-        going past the destination
+        moves the bomb toward the target at the given speed but does not
+        go past the destinaion
 
         the controller calls this after the scheduled drop time has passed.
-        after arriving, the bomb waits until the controller removes it
+        after the bomb arrives, the bomb waits until the controller removes it
         parameter dt: seconds of movement to simulate
-        precondition: dt is a nonnegative number
+        precondition: dt is a number that is at least 0
         parameter speed: movement speed in pixels per second
-        precondition: speed is a nonnegative number
+        precondition: speed is a number that is at least 0
         """
         if self._arrived:
             return
@@ -410,7 +410,7 @@ class Bomb(GEllipse):
 
     def draw(self, view):
         """
-        draws the trail from the starting point to the current position,
+        draws the trail from the point at the start to the current position,
         followed by the bomb itself
 
         parameter view: where to draw this bomb
@@ -421,7 +421,7 @@ class Bomb(GEllipse):
 
     def _distance_to_destination(self):
         """
-        returns the straight-line distance from the bomb to its target
+        returns the straight-line distance from the bomb to the destination
         """
         horizontal_difference = self._destination_x - self.x
         vertical_difference = self._destination_y - self.y
@@ -456,12 +456,12 @@ class Rocket(GEllipse):
     # invariant: _destination_x is a number and does not change
     # _destination_y: vertical aim position saved at launch
     # invariant: _destination_y is a number and does not change
-    # _exploding: True after the rocket reaches its aim point
+    # _exploding: True after the rocket reaches the aim point of the rocket
     # invariant: _exploding is a bool; True means the blast has started
     # _tail: line from the launch point to the rocket position
     # invariant: _tail is a GPath drawn only before the rocket explodes
-    # _missile_image: GImage of the rocket sprite shown during flight
-    # the sprite points toward the saved aim position during flight
+    # _missile_image: GImage of the rocket sprite that appears in flight
+    # the sprite points toward the aim position that was saved during flight
     # invariant: _missile_image follows the rocket until it explodes
     # invariant: width equals height and blast radius never exceeds the max
     
@@ -470,17 +470,17 @@ class Rocket(GEllipse):
     
     def getExploding(self):
         """
-        returns True after this rocket reaches its saved aim point
+        returns True after this rocket reaches the aim point of the rocket
         """
         did_it_explode = self._exploding
         return did_it_explode
 
     def getFinished(self):
         """
-        returns True once the explosion reaches its maximum radius
+        returns True once the explosion reaches the maximum radius
 
         the controller removes it on the next update so the largest blast
-        still appears on the screen for one frame
+        still appears on the screen for 1 frame
         """
         current_radius = self.width / 2
         if self._exploding:
@@ -491,7 +491,7 @@ class Rocket(GEllipse):
     # INITIALIZER TO SET THE ATTRIBUTES
     def __init__(self, start_x, start_y, target_x, target_y):
         """
-        creates a rocket from the silo that flies to the saved aim point
+        creates a rocket from the silo that flies to the aim point
 
         parameter start_x: horizontal launch point at the top of the silo
         precondition: start_x is a number (int or float)
@@ -525,13 +525,13 @@ class Rocket(GEllipse):
     # ADDITIONAL METHODS AS NEEDED
     def update(self, dt):
         """
-        moves the rocket toward its fixed aim point or grows its blast
+        moves the rocket toward the fixed aim point or makes the blast grow
 
-        if the rocket arrives during this step, the remaining time grows
-        the blast. the rocket cannot pass its aim point, and the blast
+        if the rocket arrives during this step, the time left in the step makes
+        the blast grow. the rocket cannot pass its aim point and the blast
         radius cannot grow beyond ROCKET_MAX_RADIUS
         parameter dt: how many seconds to move or grow this rocket
-        precondition: dt is a nonnegative number
+        precondition: dt is a number that is at least 0
         """
         if self._exploding:
             self._grow_explosion(dt)
@@ -554,10 +554,10 @@ class Rocket(GEllipse):
 
     def _move_toward_destination(self, dt):
         """
-        moves the rocket to its saved aim point and starts the blast on arrival
+        moves the rocket to the aim point and starts the blast on arrival
 
         parameter dt: seconds to move the rocket
-        precondition: dt is nonnegative and the rocket is not yet exploding
+        precondition: dt is at least 0 and the rocket is not yet exploding
         """
         horizontal_difference = self._destination_x - self.x
         vertical_difference = self._destination_y - self.y
@@ -579,10 +579,10 @@ class Rocket(GEllipse):
 
     def _start_explosion(self, remaining_seconds):
         """
-        moves the rocket to its aim point and starts growing the explosion
+        moves the rocket to the aim point and starts the explosion so it grows
 
         parameter remaining_seconds: seconds left in this step after arrival
-        precondition: remaining_seconds is a nonnegative number
+        precondition: remaining_seconds is a number that is at least 0
         """
         
         self.x = self._destination_x
@@ -596,7 +596,7 @@ class Rocket(GEllipse):
         increases blast radius by ROCKET_STEP_RADIUS times dt, up to the max
 
         parameter dt: how many seconds this blast gets to grow
-        precondition: dt is a nonnegative number and this is exploding
+        precondition: dt is a number >= 0 and this rocket is in an explosion
         """
         old_radius = self.width / 2
         added_radius = ROCKET_STEP_RADIUS * dt
@@ -609,8 +609,8 @@ class Rocket(GEllipse):
 
     def _distance_to_destination(self):
         """
-        returns the straight-line distance from the current rocket position
-        to the saved aim point
+        returns the straight-line distance from the curent rocket position
+        to the aim point
         """
         horizontal_difference = self._destination_x - self.x
         vertical_difference = self._destination_y - self.y
@@ -627,32 +627,32 @@ class SoundEffects(object):
     """
     a bank of game sounds, which is kept separate from the game rules
 
-    each cue gets three voices, so quick launches can overlap. stop a voice
-    before replaying it because game2d cannot restart a Sound already playing
+    each cue gets 3 voices, so quick launches overlap. stop a voice
+    before it plays again because game2d cannot restart a Sound that is active
     all these wav files come from the approved assignment package. if a file
-    or audio device fails, skip that cue so the game can still keep going
+    or audio device fails, skip that cue so the game keeps going
     """
-    # _sounds: dictionary of cue names and lists of three Sound objects
+    # _sounds: dictionary of cue names and lists of 3 Sound objects
     # _next_voice: next voice index for each cue (0 through 2)
-    # _enabled: bool; False mutes and stops currently playing sounds
+    # _enabled: bool; False mutes and stops sounds that currently play
 
     def getEnabled(self):
         """
-        returns True when the sound bank is unmuted
+        returns True if the sound bank is unmuted
         """
         do_we_play_audio = self._enabled
         return do_we_play_audio
 
     def getAvailable(self):
         """
-        returns True when at least one sound cue loaded correctly
+        returns True if at least 1 sound cue was loaded correctly
         """
         do_any_sounds_work = len(self._sounds) > 0
         return do_any_sounds_work
 
     def setEnabled(self, enabled):
         """
-        turns future sounds on or off and stops sounds when muted
+        turns future sounds on or off and stops sounds if sound is muted
 
         parameter enabled: True to allow sound, False to mute
         precondition: enabled is a bool
@@ -664,7 +664,7 @@ class SoundEffects(object):
 
     def __init__(self):
         """
-        loads three Sound objects for each wav cue without playing them
+        loads 3 Sound objects for each wav cue but does not play them
         """
         self._sounds = {}
         self._next_voice = {}
@@ -686,8 +686,8 @@ class SoundEffects(object):
         """
         plays the next Sound object for the requested sound cue
 
-        three copies let the same sound overlap. if one cue fails,
-        disable it so other sounds and gameplay can keep going
+        3 copies let the same sound overlap. if 1 cue fails,
+        disable it so other sounds and gameplay continue
         parameter cue: name of the sound effect, like 'launch' or 'impact'
         precondition: cue is a string; unknown names do nothing
         """
@@ -706,7 +706,7 @@ class SoundEffects(object):
 
     def stop(self):
         """
-        stops all currently playing sound cues
+        stops all sound cues that are active
         """
         cue_names = list(self._sounds)
         for cue in cue_names:
@@ -718,7 +718,7 @@ class SoundEffects(object):
 
     def _load_cue(self, cue, filename, volume):
         """
-        loads three copies of one wav file and stores them under its
+        loads 3 copies of 1 wav file and stores them under the
         sound cue name
 
         parameter cue: name that play uses to find this sound
@@ -746,7 +746,7 @@ class SoundEffects(object):
 
         parameter cue: the sound event that failed
         precondition: cue is a key in _sounds and _next_voice
-        parameter problem: the exception raised while playing the sound
+        parameter problem: the exception raised while the sound plays
         precondition: problem is an Exception
         """
         for current_sound in self._sounds[cue]:
@@ -760,7 +760,7 @@ class SoundEffects(object):
 
     def _report_audio_problem(self, cue, problem):
         """
-        prints the cue name and error explaining why audio failed
+        prints the cue name and error that explains why audio failed
 
         parameter cue: the sound event that could not be used
         precondition: cue is a string
@@ -773,19 +773,19 @@ class SoundEffects(object):
 
 class SplinterBomb(Bomb):
     """
-    an orange incoming bomb that splits into two or three normal bombs
+    an orange bomb that falls and splits into 2 or 3 normal bombs
 
     it moves like a normal Bomb until it reaches the split height.
     then Wave replaces it with bombs aimed at the saved target slots.
     this model never needs to access the Wave controller directly
     """
     # _split_y: height where the parent splits (150 to below GAME_HEIGHT)
-    # _child_slots: list of two or three target slots (0 through 8)
+    # _child_slots: list of 2 or 3 target slots (0 through 8)
     # _split_done: bool; True after this bomb has split
 
     def getChildSlots(self):
         """
-        returns a copy of the target slots assigned to its child bombs
+        returns a copy of the target slots for the children of the bomb
         """
         the_slots_to_use = self._child_slots[:]
         return the_slots_to_use
@@ -796,15 +796,15 @@ class SplinterBomb(Bomb):
         creates an orange bomb that splits at split_y into normal bombs
         headed toward the target slots in children
 
-        parameter x: horizontal starting position of the parent bomb
-        parameter y: vertical starting position of the parent bomb
+        parameter x: horizontal position at the start of the parent bomb
+        parameter y: vertical position at the start of the parent bomb
         parameter target_x: horizontal coordinate of the parent target
         parameter target_y: vertical coordinate of the parent target
         parameter time: seconds after the wave starts before the bomb drops
         parameter slot: target slot for the parent bomb (0 through 8)
         parameter split_y: vertical height where the parent bomb splits
-        parameter children: two or three target slots for the new bombs
-        precondition: positions are finite numbers and time is nonnegative
+        parameter children: 2 or 3 target slots for the new bombs
+        precondition: positions are finite numbers and time is at least 0
         precondition: split_y is at least 150 and below GAME_HEIGHT
         precondition: every child slot is an int from 0 through 8
         """
@@ -816,8 +816,8 @@ class SplinterBomb(Bomb):
 
     def shouldSplit(self):
         """
-        returns True when the bomb reaches its split height and has not
-        already split or arrived at its target
+        returns True when the bomb reaches the split height and has not
+        already split or arrived at the target of the bomb
         """
         if self._split_done:
             return False
@@ -829,7 +829,7 @@ class SplinterBomb(Bomb):
 
     def markSplit(self):
         """
-        marks the parent as split so it cannot split a second time
+        marks the parent as split so it cannot split a 2nd time
         """
         self._split_done = True
 
@@ -842,30 +842,30 @@ class SkyCourier(GImage):
     each aircraft appears at a scheduled time and has timed bomb drops
     planes move horizontally and face their direction of travel
     drones dive and change direction during flight
-    satellites move slowly and can release several bombs
+    satellites move slowly and release several bombs (if active)
     """
     # _kind: aircraft type ('plane', 'drone', or 'satellite')
     # _speed: nonzero base horizontal speed in pixels per second
-    # _start: seconds after wave begins when aircraft appears (>= 0)
-    # _drops: pending bomb orders, each with a time and target
+    # _start: seconds after wave begins if aircraft appears (>= 0)
+    # _drops: bomb orders that are not due yet, each with a time and target
     # _active: bool; False until the scheduled start time
     # _alive: bool; False after a rocket explosion hits the aircraft
     # _base_y: original vertical center of the aircraft in pixels
     # _motion: vertical direction (1 means up, -1 means down)
-    # _drone_clock: seconds since the last drone direction change
+    # _drone_clock: seconds since the last drone direciton change
     # _drone_moves: number of drone turns so far (int >= 0)
-    # _seconds_empty: seconds since no pending bomb orders remain
+    # _seconds_empty: seconds since no bomb orders are left
     # invariant: _kind is 'plane', 'drone', or 'satellite'
     # invariant: _speed is a nonzero number
-    # invariant: _start is a nonnegative number of seconds
+    # invariant: _start is a number of seconds that is at least 0
     # invariant: _drops contains dictionaries with 'time' and 'target'
     # invariant: _active is a bool that stays True after activation
     # invariant: _alive is a bool that becomes False after destruction
     # invariant: _base_y is the initial vertical center in pixels
     # invariant: _motion is 1 (up) or -1 (down)
-    # invariant: _drone_clock is nonnegative seconds since the last turn
-    # invariant: _drone_moves is a nonnegative int
-    # invariant: _seconds_empty is nonnegative seconds without orders
+    # invariant: _drone_clock is at least 0 seconds since the last turn
+    # invariant: _drone_moves is an int that is at least 0
+    # invariant: _seconds_empty is at least 0 seconds without orders
     # invariant: destroyed aircraft cannot drop any more bombs
 
     def getAlive(self):
@@ -889,7 +889,7 @@ class SkyCourier(GImage):
         return False
 
     def __init__(self, info):
-        """creates one aircraft sprite from validated custom wave data
+        """creates 1 aircraft sprite from custom wave data that passed checks
 
         parameter info: dictionary with kind, x, y, speed, start, drops
         precondition: Wave has already validated the dictionary
@@ -917,10 +917,10 @@ class SkyCourier(GImage):
         self._seconds_empty = 0
 
     def update(self, dt, elapsed):
-        """moves an active aircraft after its scheduled start time
+        """moves an active aircraft after the scheduled start time
 
-        parameter dt: nonnegative seconds to advance this aircraft
-        parameter elapsed: nonnegative seconds since this wave started
+        parameter dt: seconds that are at least 0 to advance this aircraft
+        parameter elapsed: seconds that are at least 0 since this wave started
         """
         if not self._alive or elapsed < self._start:
             return
@@ -937,8 +937,8 @@ class SkyCourier(GImage):
     def _move_drone(self, dt):
         """makes the drone dive and reverse direction about every 0.90 seconds
 
-        parameter dt: seconds of movement in this step (at least zero)
-        the drone climbs again after falling 170 pixels below its start
+        parameter dt: seconds of movement in this step (at least 0)
+        the drone climbs after a fall of 170 pixels below the start position
         """
         self._drone_clock = self._drone_clock + dt
         if self._drone_clock >= 0.90:
@@ -959,7 +959,7 @@ class SkyCourier(GImage):
     def _hover_satellite(self, dt):
         """moves the satellite slowly sideways and slightly up or down
 
-        parameter dt: seconds of movement in this step (at least zero)
+        parameter dt: seconds of movement in this step (at least 0)
         """
         self.x = self.x + self._speed * dt * 0.30
         self.y = self.y + self._motion * 9 * dt
@@ -971,9 +971,9 @@ class SkyCourier(GImage):
     def takeDueDrops(self, elapsed):
         """returns bomb orders scheduled to drop by the current wave time
 
-        each returned order is removed so it cannot drop a second time
-        parameter elapsed: seconds since this wave started (at least zero)
-        precondition: elapsed is a nonnegative number
+        each returned order is removed so it cannot drop a 2nd time
+        parameter elapsed: seconds since this wave started (at least 0)
+        precondition: elapsed is a number that is at least 0
         """
         ready = []
         if not self._active or not self._alive:
