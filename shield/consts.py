@@ -44,8 +44,8 @@ BACKGROUND = 'sunset@2x.png'
 AIM_IMAGE  = 'target@2x.png'
 AIM_WIDTH  = 16
 AIM_HEIGHT = 16
-AIM_SPEED_LIMIT = 10
-AIM_SPEED_STEP  = 0.2
+AIM_SPEED_LIMIT = 400
+AIM_SPEED_STEP  = 10
 
 # The constants for a silo
 SILO_IMAGE = 'mountain@2x.png'
